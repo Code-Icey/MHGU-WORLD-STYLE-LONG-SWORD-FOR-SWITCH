@@ -4,7 +4,9 @@ enum {
     JOY_RUN=0x40, JOY_ALT_RUN=0x800, JOY_WEAPON=0x8000, JOY_SHEATHE=0x10
 };
 typedef struct {u32 held,previous,pressed,released;} WorldJoy;
-extern _Bool forge_graphics_isMenuOpen(void);
+/* Standard Forge (Switch/yuzu) exports this as isMenuVisible; the Recomp-only
+ * isMenuOpen alias is unresolved there and must never be called through NULL. */
+extern _Bool forge_graphics_isMenuVisible(void);
 static NativeCall native_hunter_input,native_sword_input;
 static void *layout_actor,*layout_reader;
 static unsigned layout_area,layout_previous,layout_sheathing,layout_draw;
@@ -38,7 +40,7 @@ static u32 layout_read_hunter(void *a,u32 b,u32 c,u32 d)
 {
     void *slot=world_pad_slot();
     if(!installed || !slot || !local_guild(a) ||
-       word(a,0x13c8) || (int16_t)u16(a,HP)<=0 || forge_graphics_isMenuOpen()){
+       word(a,0x13c8) || (int16_t)u16(a,HP)<=0 || forge_graphics_isMenuVisible()){
         if(a==item_input_actor){item_input_actor=0;item_wait_release=0;}
         if(a==layout_actor){layout_actor=0;layout_draw=0;}
         return native_hunter_input(a,b,c,d);
